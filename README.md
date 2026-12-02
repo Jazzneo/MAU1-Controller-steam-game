@@ -59,15 +59,6 @@ install from this repository.
 
 ### From the release zip
 
-`./make-release.sh` writes `dist/MUA1_ControllerPatch-1.2.1.zip`: the DLL, the
-default config, both installers, both uninstallers and `README.txt`, and
-nothing else. Pushing a tag makes the GitHub workflow build the same zip and
-attach it to the release:
-
-```bash
-git tag v1.2.1 && git push origin v1.2.1
-```
-
 * **Windows** — double-click `install.bat`. It finds the game through Steam's
   registry entry and its `libraryfolders.vdf`, copies the two files in, and
   keeps a `dinput8.dll` that was already there as `dinput8.dll.bak`. No launch
@@ -122,8 +113,9 @@ keyboard-and-mouse; that is a different workaround and not what this does.
 
 ### Windows
 
-1. Copy `dist/dinput8.dll` and `dinput8.ini` next to `Marvel.exe`, or run
-   `install.bat` from this folder — it falls back to `dist\` for the DLL.
+1. Copy `dist/dinput8.dll` and `dinput8.ini` next to `Marvel.exe` (inside the
+   zip both sit at the top level), or run `install.bat` from this folder — it
+   falls back to `dist\` for the DLL.
 2. Launch normally — no launch options or registry changes are needed.
 
 ---
@@ -301,6 +293,24 @@ Implementation notes:
 
 ---
 
+## Packaging a release
+
+`./make-release.sh` writes `dist/MUA1_ControllerPatch-1.2.1.zip`: the DLL, the
+default config, both installers, both uninstallers and `README.txt`, and
+nothing else. It runs the installer tests first, then checks the archive it
+wrote — the file list, the line endings, and the DLL byte for byte.
+
+The GitHub workflow does the same on a tag and attaches the zip to the release:
+
+```bash
+git tag v1.2.1 && git push origin v1.2.1
+```
+
+A tag that disagrees with `MUA_PATCH_VERSION` in `src/dinput8.c` fails the build
+rather than publishing a zip whose name does not match its contents.
+
+---
+
 ## What has been verified
 
 * The mapping core: **316 unit assertions**, covering all seven profiles, the
@@ -319,8 +329,9 @@ Implementation notes:
   button instances 1-4 named A/B/X/Y, 5 axes / 10 buttons / 1 POV,
   `DIPROP_GUIDANDPATH`, and the exact wired-360 rest state.
 * **The installers, end to end.** `test/test_installer.sh` runs **63 checks**
-  against a fake Steam installation with its own `HOME` and libraries: it finds
-  the game (through `libraryfolders.vdf`, through the main library, or as a
+  against a fake Steam installation with its own `HOME` and libraries — 37 of
+  them on Linux alone, the other 26 driving the batch installers through Wine.
+  It finds the game (through `libraryfolders.vdf`, through the main library, or as a
   named folder), installs, re-installs without touching the user's config, backs
   up and restores a foreign DLL, discards a stale patch backup, and refuses a
   folder with no `Marvel.exe`, a missing DLL and an unknown option. The Windows
@@ -330,15 +341,14 @@ Implementation notes:
   `make-release.sh` runs the same tests before writing the zip (set `PROTON` to
   include the Windows half), then checks the zip's file list, line endings and
   DLL byte for byte.
-* **In the game, once, with 1.2.0.** `dinput8.log.before-1.2.1` is the log that
-  run left: the patch loaded, `EnumDevices` reported the pad as *connected*, the
-  game created our device and polled it through the **ANSI** interface, and the
-  DLL unloaded cleanly. That run is also where the A/X swap was seen, and it is
-  what ruled out the state path — the game polls `GetDeviceState`, so buffered
-  delivery could not have been the cause.
+* **In the game with 1.2.0.** The patch loaded, `EnumDevices` reported the pad
+  as *connected*, the game created our device and polled it through the
+  **ANSI** interface, and the DLL unloaded cleanly. That run is also where the
+  A/X swap was seen, and it is what ruled out the state path — the game polls
+  `GetDeviceState`, so buffered delivery could not have been the cause.
 
-`dinput8.log` from the 1.2.1 run is in the game folder, and it shows the fix
-arriving where it matters: `pad: product-guid {028E045E-0000-0000-0000-504944564944}`
+The 1.2.1 run shows the fix arriving where it matters:
+`pad: product-guid {028E045E-0000-0000-0000-504944564944}`
 — the value the engine matches to choose its button table — and the game
 creating the device over the ANSI interface. A log cannot show where the
 buttons end up, so whether A and X now land where the prompts say is still a
