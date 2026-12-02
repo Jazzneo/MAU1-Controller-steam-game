@@ -19,14 +19,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The same compiler the released DLL is built with, so a tag published
-      # from here matches what the README describes.
+      # The compiler the released DLL is built with.  This workflow can publish
+      # a release, so the download is pinned to the hash ziglang.org lists for
+      # 0.17.1 and verified before anything runs it.
       - name: Install zig 0.17.1
         run: |
           set -euo pipefail
-          url=https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
-          curl -fsSL "$url" | tar -xJ -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/zig-x86_64-linux-0.17.1" >> "$GITHUB_PATH"
+          version=0.17.1
+          url="https://ziglang.org/download/$version/zig-x86_64-linux-$version.tar.xz"
+          sha256=3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
+          curl -fsSL "$url" -o "$RUNNER_TEMP/zig.tar.xz"
+          echo "$sha256  $RUNNER_TEMP/zig.tar.xz" | sha256sum -c -
+          tar -xJ -f "$RUNNER_TEMP/zig.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/zig-x86_64-linux-$version" >> "$GITHUB_PATH"
 
       # A tag that disagrees with the source would publish a zip whose name
       # and release title do not match what is inside it.
@@ -56,6 +61,40 @@ jobs:
           path: dist/MUA1_ControllerPatch-*.zip
           if-no-files-found: error
 
+  # Every Windows user double-clicks this file, and a Linux run cannot vouch
+  # for it: cmd.exe reads a batch file byte by byte, so the CRLF rule in
+  # .gitattributes only means something if this passes on a Windows runner.
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: install.bat puts both files in, and /u takes them out
+        shell: cmd
+        run: |
+          set "GAME=%TEMP%\mua-fake-game"
+          if exist "%GAME%" rmdir /s /q "%GAME%"
+          mkdir "%GAME%" || exit /b 1
+          type nul > "%GAME%\Marvel.exe" || exit /b 1
+
+          call install.bat "%GAME%" < nul
+          if errorlevel 1 exit /b 2
+          if not exist "%GAME%\dinput8.dll" exit /b 3
+          if not exist "%GAME%\dinput8.ini" exit /b 4
+          if exist "%GAME%\dinput8.dll.bak" exit /b 5
+
+          for %%A in ("%GAME%\dinput8.dll") do set "INSIZE=%%~zA"
+          for %%A in ("dist\dinput8.dll") do set "SRCSIZE=%%~zA"
+          if not "%INSIZE%"=="%SRCSIZE%" exit /b 6
+
+          call install.bat /u "%GAME%" < nul
+          if errorlevel 1 exit /b 7
+          if exist "%GAME%\dinput8.dll" exit /b 8
+          if exist "%GAME%\dinput8.ini" exit /b 9
+
+          echo installed and removed both files with the batch installer
+
   release:
     needs: build
     if: startsWith(github.ref, 'refs/tags/')
@@ -70,16 +109,34 @@ jobs:
           name: MUA1_ControllerPatch-zip
           path: dist
 
-      # Pushing a tag such as v1.2.1 publishes the zip as a release asset.
-      # There is no checkout in this job, so the repository is named outright.
+      # The release page is where people download, so it says what this is,
+      # how to install it and which bytes they are getting.  There is no
+      # checkout in this job, so the repository is named outright.
       - name: Attach it to the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           set -- dist/MUA1_ControllerPatch-*.zip
-          gh release create "$GITHUB_REF_NAME" "$1" \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "$GITHUB_REF_NAME" --generate-notes \
-          || gh release upload "$GITHUB_REF_NAME" "$1" \
-            --repo "$GITHUB_REPOSITORY" --clobber
+          zip="$1"
+          sha="$(sha256sum "$zip" | cut -d' ' -f1)"
+          size="$(stat -c %s "$zip")"
+          cat > notes.md <<EOF
+          Controller support for **Marvel: Ultimate Alliance** (2016 PC release, Steam
+          app 433300) on Steam Deck, Xbox, Steam Controller, PlayStation and Nintendo
+          pads. Unofficial patch; it contains no game files.
+
+          Unpack the zip and run \`install.bat\` on Windows, or \`bash install.sh\` on
+          Linux and Steam Deck. Both find the game themselves, and both undo it again.
+
+          - \`sha256\`: \`$sha\`
+          - size: $size bytes
+          - the DLL inside was built, and both test suites ran, before this release
+          EOF
+          if ! gh release create "$GITHUB_REF_NAME" "$zip" \
+                 --repo "$GITHUB_REPOSITORY" \
+                 --title "MUA1 Controller Patch $GITHUB_REF_NAME" \
+                 --notes-file notes.md; then
+              gh release upload "$GITHUB_REF_NAME" "$zip" --repo "$GITHUB_REPOSITORY" --clobber
+              gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
+          fi
