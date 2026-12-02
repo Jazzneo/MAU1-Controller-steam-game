@@ -138,5 +138,7 @@ jobs:
                  --title "MUA1 Controller Patch $GITHUB_REF_NAME" \
                  --notes-file notes.md; then
               gh release upload "$GITHUB_REF_NAME" "$zip" --repo "$GITHUB_REPOSITORY" --clobber
-              gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
+              gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+                  --title "MUA1 Controller Patch $GITHUB_REF_NAME" \
+                  --notes-file notes.md
           fi
