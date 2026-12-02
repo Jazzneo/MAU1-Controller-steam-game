@@ -1,0 +1,53 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The same compiler the released DLL is built with, so a tag published
+      # from here matches what the README describes.
+      - name: Install zig 0.17.1
+        run: |
+          set -euo pipefail
+          url=https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
+          curl -fsSL "$url" | tar -xJ -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/zig-x86_64-linux-0.17.1" >> "$GITHUB_PATH"
+
+      # build.sh: host logic tests, the PE32+ DLL, and its own artifact checks.
+      # make-release.sh: the installer tests again, then the zip and the
+      # archive self-checks (file list, CRLF/LF, DLL byte for byte).
+      - name: Build, test and package
+        run: |
+          set -euo pipefail
+          ./src/build.sh
+          ./make-release.sh
+
+      - name: Keep the zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: MUA1_ControllerPatch-zip
+          path: dist/MUA1_ControllerPatch-*.zip
+          if-no-files-found: error
+
+      # Pushing a tag such as v1.2.1 publishes the zip as a release asset.
+      - name: Attach the zip to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" dist/MUA1_ControllerPatch-*.zip \
+            --title "$GITHUB_REF_NAME" --generate-notes \
+          || gh release upload "$GITHUB_REF_NAME" dist/MUA1_ControllerPatch-*.zip --clobber

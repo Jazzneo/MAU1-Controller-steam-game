@@ -1,0 +1,4 @@
+; Only DirectInput8Create is imported by Marvel.exe, so that is all we export.
+LIBRARY dinput8
+EXPORTS
+    DirectInput8Create

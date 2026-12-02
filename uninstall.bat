@@ -1,0 +1,9 @@
+@echo off
+rem Remove MUA1 Controller Patch.
+rem
+rem   uninstall.bat                find the game and remove the patch
+rem   uninstall.bat "D:\path\to\game"
+rem
+rem This is install.bat /u under the name people look for, so the two can
+rem never disagree about what removing the patch means.
+call "%~dp0install.bat" /u %*

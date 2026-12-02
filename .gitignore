@@ -1,0 +1,21 @@
+# Unit-test binary, built and deleted by src/build.sh
+.test_logic
+
+# The packaged zip is a build product: make-release.sh (and CI) recreate it.
+# dist/dinput8.dll itself stays tracked so a clone is usable as-is.
+/dist/*.zip
+
+# Linker leftovers from a mingw build
+/dist/*.pdb
+/dist/*.lib
+/dist/*.exp
+
+# Written next to Marvel.exe; can appear here if someone unpacks the zip in place
+/dinput8.log
+/dinput8.log.*
+/dinput8.dll.bak
+
+# Editors and OSes
+.DS_Store
+*.swp
+*~
