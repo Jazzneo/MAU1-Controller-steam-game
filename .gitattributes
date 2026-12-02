@@ -1,0 +1,15 @@
+# The batch files rely on CRLF: cmd.exe reads a batch file byte by byte, and
+# a LF-only checkout can break its labels.  Everything else is plain LF, and
+# the DLL is binary whatever a contributor's git thinks.
+* text=auto
+
+*.bat text eol=crlf
+*.sh text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.def text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.ini text eol=lf
+*.yml text eol=lf
+*.dll binary

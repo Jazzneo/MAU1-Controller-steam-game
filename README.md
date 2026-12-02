@@ -6,8 +6,8 @@ Controller support for **Marvel: Ultimate Alliance** (2016 PC release, Steam app
 It is a drop-in `dinput8.dll` plus a config file. Nothing is overwritten except
 the patch's own two files, and the uninstallers put everything back.
 
-**[Download the latest release](../../releases/latest)** — the zip holds the
-DLL, the default config and an installer for Windows and for Linux.
+**[Download a release](../../releases)** — the zip holds the DLL, the default
+config and an installer for Windows and for Linux.
 
 This is an unofficial, fan-made patch. It contains no game files and is not
 associated with the game's developers or publishers.
@@ -359,3 +359,7 @@ dist/                 the built dinput8.dll (the zip is a build product)
 install.bat,.sh       installers, also shipped inside the zip
 make-release.sh       packages the zip and checks what it wrote
 ```
+
+`dist/dinput8.dll` is committed on purpose, so a clone can be installed without
+a Windows toolchain. Rebuilding it changes a few timestamp bytes in the PE
+header, so expect a modified file after `./src/build.sh`.
