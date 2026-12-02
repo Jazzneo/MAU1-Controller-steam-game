@@ -1,5 +1,5 @@
 @echo off
-rem Remove MUA1 Controller Patch.
+rem Remove Ultimate Alliance Controller Patch.
 rem
 rem   uninstall.bat                find the game and remove the patch
 rem   uninstall.bat "D:\path\to\game"

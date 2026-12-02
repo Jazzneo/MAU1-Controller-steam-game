@@ -1,7 +1,8 @@
-# MUA1 Controller Patch
+# Ultimate Alliance Controller Patch
 
-Controller support for **Marvel: Ultimate Alliance** (2016 PC release, Steam app
-**433300**) on Steam Deck, Xbox, Steam Controller, PlayStation and Nintendo pads.
+Controller support for **Marvel: Ultimate Alliance** (Steam **433300**) and
+**Marvel: Ultimate Alliance 2** (Steam **433320**) on Steam Deck, Xbox, Steam
+Controller, PlayStation and Nintendo pads.
 
 It is a drop-in `dinput8.dll` plus a config file. Nothing is overwritten except
 the patch's own two files, and the uninstallers put everything back.
@@ -12,11 +13,29 @@ config and an installer for Windows and for Linux.
 This is an unofficial, fan-made patch. It contains no game files and is not
 associated with the game's developers or publishers.
 
-> **Status:** 1.2.1 has been loaded by the game and reports the product GUID
-> `Marvel.exe` matches, which is the A/X fix arriving where it matters. Whether
-> the buttons now land where the prompts say is a hands-on check; the mapping,
-> the config, the DLL and both installers are tested (see *What has been
-> verified* at the end).
+> **Status:** 1.3.0 adds Marvel: Ultimate Alliance 2, which runs the same
+> controller code and the same layout tables as the first game — see below.
+> 1.2.1 was confirmed in the first game; MUA2 still needs a hands-on check. The
+> mapping, the config, the DLL and both installers are tested (see *What has
+> been verified* at the end).
+
+---
+
+## Marvel: Ultimate Alliance 2
+
+The 2016 re-release (`Alliance.exe`, Steam 433320) runs the same controller
+code. It imports exactly one function from `DINPUT8.dll` —
+`DirectInput8Create`, with no XInput anywhere in it — and it carries the same
+seven `kPC_*` layout tables and the same fourteen product GUIDs as `Marvel.exe`,
+including the wired 360's `{028E045E-0000-0000-0000-504944564944}`. Reporting
+that identity is what fixes both games, so this patch covers MUA2 as well.
+
+Both installers accept either game: they look for `Marvel.exe` or
+`Alliance.exe`, and both name the game they found. The Linux installer reads
+Steam's app manifests for 433300 and 433320; the Windows one uses Steam's
+registry entry and every library in `libraryfolders.vdf`. With both games
+installed and no folder named, the Linux installer lists them and asks, and the
+Windows one takes the first it finds and prints its path.
 
 ---
 
@@ -179,9 +198,9 @@ file to take the new default.
 
 **A and X are swapped, or the whole layout is scrambled.** That is the game
 falling back to its generic DirectInput table because it did not recognise the
-device. Version 1.2.1 fixes the cause: the DLL now reports the 360 pad's real
-product GUID, `{028E045E-0000-0000-0000-504944564944}`, which is the value
-`Marvel.exe` matches against the table inside itself. Reinstall the current
+device. Versions 1.2.1 and later fix the cause: the DLL reports the 360 pad's
+real product GUID, `{028E045E-0000-0000-0000-504944564944}`, which is the value
+both executables match against the table inside themselves. Reinstall the current
 `dist/dinput8.dll`, and check that the log says `vid=045E pid=028E`. If you have
 been experimenting with `ButtonOrder`, put it back to the shipped default first.
 
@@ -296,7 +315,7 @@ Implementation notes:
 
 ## Packaging a release
 
-`./make-release.sh` writes `dist/MUA1_ControllerPatch-1.2.1.zip`: the DLL, the
+`./make-release.sh` writes `dist/UltimateAlliance_ControllerPatch-1.3.0.zip`: the DLL, the
 default config, both installers, both uninstallers and `README.txt`, and
 nothing else. It runs the installer tests first, then checks the archive it
 wrote — the file list, the line endings, and the DLL byte for byte.
@@ -304,7 +323,7 @@ wrote — the file list, the line endings, and the DLL byte for byte.
 The GitHub workflow does the same on a tag and attaches the zip to the release:
 
 ```bash
-git tag v1.2.1 && git push origin v1.2.1
+git tag v1.3.0 && git push origin v1.3.0
 ```
 
 A tag that disagrees with `MUA_PATCH_VERSION` in `src/dinput8.c` fails the build
@@ -329,13 +348,16 @@ rather than publishing a zip whose name does not match its contents.
   (`{028E045E-0000-0000-0000-504944564944}`, the value the executable matches),
   button instances 1-4 named A/B/X/Y, 5 axes / 10 buttons / 1 POV,
   `DIPROP_GUIDANDPATH`, and the exact wired-360 rest state.
-* **The installers, end to end.** `test/test_installer.sh` runs **63 checks**
-  against a fake Steam installation with its own `HOME` and libraries — 37 of
-  them on Linux alone, the other 26 driving the batch installers through Wine.
+* **The installers, end to end.** `test/test_installer.sh` runs **81 checks**
+  against a fake Steam installation with its own `HOME` and libraries — 46 of
+  them on Linux alone, the other 35 driving the batch installers through Wine.
+  Both games are covered on both platforms: a folder holding `Alliance.exe` is
+  installed into and cleaned out exactly like one holding `Marvel.exe`.
   It finds the game (through `libraryfolders.vdf`, through the main library, or as a
   named folder), installs, re-installs without touching the user's config, backs
   up and restores a foreign DLL, discards a stale patch backup, and refuses a
-  folder with no `Marvel.exe`, a missing DLL and an unknown option. The Windows
+  folder with neither `Marvel.exe` nor `Alliance.exe`, a missing DLL and an
+  unknown option. The Windows
   batch is driven through Wine's `cmd` under Proton, including a library
   reachable only through the VDF and a folder whose name contains parentheses.
   It also runs for real in CI: a `windows-latest` job installs into a folder
@@ -344,7 +366,7 @@ rather than publishing a zip whose name does not match its contents.
   `make-release.sh` runs the same tests before writing the zip (set `PROTON` to
   include the Windows half), then checks the zip's file list, line endings and
   DLL byte for byte.
-* **In the game with 1.2.0.** The patch loaded, `EnumDevices` reported the pad
+* **In Marvel: Ultimate Alliance, with 1.2.0.** The patch loaded, `EnumDevices` reported the pad
   as *connected*, the game created our device and polled it through the
   **ANSI** interface, and the DLL unloaded cleanly. That run is also where the
   A/X swap was seen, and it is what ruled out the state path — the game polls

@@ -1,5 +1,5 @@
 /*
- * MUA1 Controller Patch - dinput8.dll proxy.
+ * Ultimate Alliance Controller Patch - dinput8.dll proxy.
  *
  * Marvel.exe imports exactly one symbol from DINPUT8.dll: DirectInput8Create.
  * That makes a drop-in proxy safe: we answer that one call and hand the game a
@@ -32,7 +32,7 @@
 #include "mua_config.h"
 #include "mua_mapping.h"
 
-#define MUA_PATCH_VERSION "1.2.1"
+#define MUA_PATCH_VERSION "1.3.0"
 
 /* ------------------------------------------------------------------ */
 /* XInput, loaded dynamically so the DLL has no import-time dependency  */
@@ -238,7 +238,7 @@ static void patch_init(void)
         log_msg("config: %s not found, using built-in defaults", g_ini_path);
     }
 
-    log_msg("MUA1 Controller Patch %s", MUA_PATCH_VERSION);
+    log_msg("Ultimate Alliance Controller Patch %s", MUA_PATCH_VERSION);
     log_msg("dir: %s", g_dir);
     log_msg("pad: profile=%s product=\"%s\" vid=%04X pid=%04X",
             g_cfg.profile, g_cfg.product_name, g_cfg.vendor_id, g_cfg.product_id);

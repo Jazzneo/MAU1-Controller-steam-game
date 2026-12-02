@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Build the release zip: dist/MUA1_ControllerPatch-<version>.zip
+# Build the release zip: dist/UltimateAlliance_ControllerPatch-<version>.zip
 #
 #   ./make-release.sh
 #
@@ -26,7 +26,7 @@ version="$(sed -n 's/^#define MUA_PATCH_VERSION "\([^"]*\)"$/\1/p' "$here/src/di
 
 dll="$dist/dinput8.dll"
 [[ -f "$dll" ]] || die "dist/dinput8.dll is missing - run ./src/build.sh first"
-grep -aq 'MUA1 Controller Patch' "$dll" || die "dist/dinput8.dll is not the patch DLL"
+grep -aqE 'MUA1 Controller Patch|Ultimate Alliance Controller Patch' "$dll" || die "dist/dinput8.dll is not the patch DLL"
 
 dll_desc="$(file -b "$dll" 2>/dev/null || echo PE32+)"
 case "$dll_desc" in
@@ -65,7 +65,17 @@ for f in "$here/README.md" "$here/README.txt"; do
         die "$(basename "$f") does not document the WINEDLLOVERRIDES launch option"
 done
 
-name="MUA1_ControllerPatch-$version"
+# The two installers carry the same game list in different languages - a table
+# in bash, repeated `if exist` lines in batch.  A game added to one and not the
+# other would silently stop working on that platform.
+game_exes="$(sed -n 's/^game_exes=(\(.*\))$/\1/p' "$here/install.sh")"
+[[ -n "$game_exes" ]] || die "could not read game_exes from install.sh"
+for exe in $game_exes; do
+    grep -Eq '^[[:space:]]*if exist "[^"]*\\'"$exe"'"' "$here/install.bat" ||
+        die "install.bat has no 'if exist' check for $exe"
+done
+
+name="UltimateAlliance_ControllerPatch-$version"
 zip="$dist/$name.zip"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT

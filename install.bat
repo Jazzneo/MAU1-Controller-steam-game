@@ -1,13 +1,13 @@
 @echo off
 rem =====================================================================
-rem  MUA1 Controller Patch - Windows installer
+rem  Ultimate Alliance Controller Patch - Windows installer
 rem
 rem    install.bat                                  find the game, install
 rem    install.bat "D:\Marvel - Ultimate Alliance"   install into that folder
 rem    install.bat /u                               remove the patch again
 rem
 rem  Nothing is registered and nothing is installed outside the game
-rem  folder: the DLL is copied next to Marvel.exe, and the game loads it by
+rem  folder: the DLL is copied next to the game's exe, and the game loads it by
 rem  name.  Our own DLL is recognised by its size - the size of the file in
 rem  this folder - in both directions, so a DLL of any other size is kept.
 rem  The size test is used here and the string in the DLL on Linux because
@@ -15,7 +15,7 @@ rem  Wine's find/findstr do not search a binary, and real cmd.exe is not
 rem  available to test against.
 rem =====================================================================
 setlocal EnableExtensions EnableDelayedExpansion
-title MUA1 Controller Patch
+title Ultimate Alliance Controller Patch
 set "HERE=%~dp0"
 set "MODE=install"
 set "ARG="
@@ -61,10 +61,11 @@ rem --- a folder given on the command line -------------------------------
 if not defined ARG goto :no_arg
 if "!ARG:~-1!"=="\" set "ARG=!ARG:~0,-1!"
 if exist "!ARG!\Marvel.exe" set "GAME=!ARG!"
+if exist "!ARG!\Alliance.exe" set "GAME=!ARG!"
 if not defined GAME (
     echo.
-    echo error: "!ARG!" does not contain Marvel.exe
-    echo        give the folder that holds Marvel.exe.
+    echo error: "!ARG!" does not contain Marvel.exe or Alliance.exe
+    echo        give the folder that holds the game's executable.
     set "RC=1"
     goto :finish
 )
@@ -73,8 +74,11 @@ if defined GAME goto :have_game
 
 rem --- where this file was unpacked, or where it was started from -------
 if exist "!CD!\Marvel.exe" set "GAME=!CD!"
+if not defined GAME if exist "!CD!\Alliance.exe" set "GAME=!CD!"
 if not defined GAME if exist "!HERE!Marvel.exe" set "GAME=!HERE!"
+if not defined GAME if exist "!HERE!Alliance.exe" set "GAME=!HERE!"
 if not defined GAME if exist "!HERE!..\Marvel.exe" set "GAME=!HERE!.."
+if not defined GAME if exist "!HERE!..\Alliance.exe" set "GAME=!HERE!.."
 if defined GAME goto :have_game
 
 rem --- Steam: the installation itself, then every library it lists ------
@@ -104,9 +108,10 @@ goto :ask
 rem --- or ask -----------------------------------------------------------
 :ask
 echo.
-echo Marvel: Ultimate Alliance was not found automatically.
+echo No supported game was found automatically.
+echo Supported: Marvel: Ultimate Alliance, Marvel: Ultimate Alliance 2.
 echo.
-echo Drag the game folder - the one with Marvel.exe in it - into this
+echo Drag the game folder - the one with the game's exe in it - into this
 echo window and press Enter, or press Enter alone to give up.
 echo.
 set "GAME="
@@ -119,8 +124,8 @@ if not defined GAME (
 )
 set GAME=!GAME:"=!
 if "!GAME:~-1!"=="\" set "GAME=!GAME:~0,-1!"
-if not exist "!GAME!\Marvel.exe" (
-    echo error: no Marvel.exe in "!GAME!"
+if not exist "!GAME!\Marvel.exe" if not exist "!GAME!\Alliance.exe" (
+    echo error: no Marvel.exe or Alliance.exe in "!GAME!"
     set "RC=1"
     goto :finish
 )
@@ -150,8 +155,10 @@ if not exist "!HERE!dinput8.ini" (
     goto :finish
 )
 
-echo MUA1 Controller Patch
+echo Ultimate Alliance Controller Patch
 echo   game folder: !GAME!
+if exist "!GAME!\Marvel.exe" echo   game:        Marvel: Ultimate Alliance
+if exist "!GAME!\Alliance.exe" echo   game:        Marvel: Ultimate Alliance 2
 echo.
 
 rem Same size as the DLL being installed means this is our own earlier
@@ -207,7 +214,9 @@ goto :finish
 
 rem --- uninstall --------------------------------------------------------
 :do_uninstall
-echo MUA1 Controller Patch - removing from !GAME!
+echo Ultimate Alliance Controller Patch - removing from !GAME!
+if exist "!GAME!\Marvel.exe" echo   game:        Marvel: Ultimate Alliance
+if exist "!GAME!\Alliance.exe" echo   game:        Marvel: Ultimate Alliance 2
 echo.
 
 rem `del` reports nothing useful, so each file is checked afterwards: an
@@ -276,11 +285,12 @@ set "LIB=%~1"
 if not exist "!LIB!\steamapps\common" goto :eof
 for /f "delims=" %%A in ('dir /b /ad "!LIB!\steamapps\common" 2^>nul') do (
     if not defined GAME if exist "!LIB!\steamapps\common\%%A\Marvel.exe" set "GAME=!LIB!\steamapps\common\%%A"
+    if not defined GAME if exist "!LIB!\steamapps\common\%%A\Alliance.exe" set "GAME=!LIB!\steamapps\common\%%A"
 )
 goto :eof
 
 :usage
-echo MUA1 Controller Patch installer
+echo Ultimate Alliance Controller Patch installer
 echo.
 echo   install.bat                      find the game and install
 echo   install.bat "D:\path\to\game"    install into that folder

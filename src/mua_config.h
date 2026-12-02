@@ -1,5 +1,5 @@
 /*
- * MUA1 Controller Patch - configuration model.
+ * Ultimate Alliance Controller Patch - configuration model.
  *
  * Everything here is platform independent so the profiles and the INI parser
  * can be unit tested on the build host.

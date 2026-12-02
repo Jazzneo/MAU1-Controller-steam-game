@@ -1,5 +1,5 @@
 /*
- * MUA1 Controller Patch - mapping core (platform independent).
+ * Ultimate Alliance Controller Patch - mapping core (platform independent).
  *
  * This module contains no Windows API calls at all, which is what lets the
  * whole input translation be unit tested on the build host.

@@ -1,5 +1,5 @@
 /*
- * MUA1 Controller Patch - mapping core.  No Windows dependencies.
+ * Ultimate Alliance Controller Patch - mapping core.  No Windows dependencies.
  */
 #include <string.h>
 #include "mua_compat.h"

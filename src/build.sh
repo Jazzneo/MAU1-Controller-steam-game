@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Build MUA1 Controller Patch.
+# Build Ultimate Alliance Controller Patch.
 #
 #   ./src/build.sh              build dist/dinput8.dll and run the logic tests
 #   ./src/build.sh --test-only  run the logic tests only

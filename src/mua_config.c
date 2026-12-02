@@ -1,5 +1,5 @@
 /*
- * MUA1 Controller Patch - profiles and INI parsing.  No Windows dependencies.
+ * Ultimate Alliance Controller Patch - profiles and INI parsing.  No Windows dependencies.
  */
 #include <stdio.h>
 #include <stdlib.h>

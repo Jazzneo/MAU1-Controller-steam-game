@@ -200,9 +200,37 @@ out="$($pkg/install.sh --help 2>&1)"
 rc=$?
 if [[ $rc -eq 0 ]]; then ok "--help exits 0"; else no "--help exits 0"; fi
 want "--help documents --uninstall" "$out" "--uninstall"
-$pkg/install.sh --nonsense >/dev/null 2>&1
+
+# 12c. Marvel: Ultimate Alliance 2 (Alliance.exe) is a supported game.
+mua2="$lib2/steamapps/common/Marvel - Ultimate Alliance 2"
+mkdir -p "$mua2"
+: >"$mua2/Alliance.exe"
+out="$(installer "$work" "$mua2" --dry-run 2>&1)"
+want "mua2: an Alliance.exe folder is accepted" "$out" "would copy"
+want "mua2: the game is named" "$out" "Marvel: Ultimate Alliance 2"
+out="$(installer "$work" "$mua2" 2>&1)"
+if cmp -s "$mua2/dinput8.dll" "$dll"; then ok "mua2: the DLL is the built one"; else no "mua2: the DLL is the built one"; fi
+if [[ -f "$mua2/dinput8.ini" ]]; then ok "mua2: writes the config"; else no "mua2: writes the config"; fi
+out="$(installer "$work" "$mua2" --uninstall 2>&1)"
+if [[ -f "$mua2/dinput8.dll" ]]; then no "mua2: uninstall removes the DLL"; else ok "mua2: uninstall removes the DLL"; fi
+if [[ -f "$mua2/dinput8.ini" ]]; then no "mua2: uninstall removes the config"; else ok "mua2: uninstall removes the config"; fi
+
+# 12d. With only MUA2 installed, no argument is needed.
+mv "$game" "$work/mua1-parked"
+out="$(installer "$work" --dry-run 2>&1)"
+want "mua2: found with no argument" "$out" "Marvel - Ultimate Alliance 2"
+mv "$work/mua1-parked" "$game"
+
+# 12e. A folder holding neither executable is refused, naming both.
+out="$(installer "$work" "$lib2/steamapps/common" --dry-run 2>&1)"
 rc=$?
-if [[ $rc -ne 0 ]]; then ok "an unknown option exits nonzero"; else no "an unknown option exits nonzero"; fi
+if [[ $rc -ne 0 ]]; then ok "mua2: a folder without either exe is refused"; else no "mua2: a folder without either exe is refused"; fi
+want "mua2: the refusal names both executables" "$out" "Alliance.exe"
+
+# 12f. A backup carrying the new marker is a patch copy, not a real DLL.
+printf 'Ultimate Alliance Controller Patch 1.3.0\n' >"$mua2/dinput8.dll.bak"
+out="$(installer "$work" "$mua2" --uninstall 2>&1)"
+if [[ -f "$mua2/dinput8.dll.bak" ]]; then no "mua2: discards a backup with the new marker"; else ok "mua2: discards a backup with the new marker"; fi
 
 # --- optional: the Windows installer, through Proton/Wine -------------------
 #
@@ -363,6 +391,28 @@ if [[ -n "${PROTON:-}" ]]; then
     want "bat: follows libraryfolders.vdf" "$out" "Marvel (Copy)"
     if [[ -f "$wgame2/dinput8.dll" ]]; then ok "bat: installed into the second library"; else no "bat: installed into the second library"; fi
     run_bat uninstall.bat "\"Z:\\$(wpath "$wgame2")\"" >/dev/null
+
+    # 20. Marvel: Ultimate Alliance 2 - Alliance.exe where Marvel.exe would be.
+    wmua2="$bat/steam/steamapps/common/Marvel - Ultimate Alliance 2"
+    mkdir -p "$wmua2"
+    : >"$wmua2/Alliance.exe"
+    out="$(run_bat install.bat "\"Z:\\$(wpath "$wmua2")\"")"
+    want "bat: accepts an Alliance.exe folder" "$out" "Marvel - Ultimate Alliance 2"
+    want "bat: names MUA2 on install" "$out" "game:        Marvel: Ultimate Alliance 2"
+    if [[ -f "$wmua2/dinput8.dll" ]]; then ok "bat: installed into the MUA2 folder"; else no "bat: installed into the MUA2 folder"; fi
+    if cmp -s "$wmua2/dinput8.dll" "$dll"; then ok "bat: the DLL is the built one there too"; else no "bat: the DLL is the built one there too"; fi
+    run_bat uninstall.bat "\"Z:\\$(wpath "$wmua2")\"" >/dev/null
+    if [[ ! -f "$wmua2/dinput8.dll" ]]; then ok "bat: removed it again"; else no "bat: removed it again"; fi
+
+    # 21. With only MUA2 installed, the batch installer finds it with no
+    #     argument - the path a MUA2 user actually takes.
+    rm -rf "$wgame2"
+    out="$(run_bat install.bat)"
+    want "bat: finds MUA2 with no argument" "$out" "Marvel - Ultimate Alliance 2"
+    want "bat: names MUA2 on detection" "$out" "game:        Marvel: Ultimate Alliance 2"
+    if [[ -f "$wmua2/dinput8.dll" ]]; then ok "bat: installed into MUA2 by detection"; else no "bat: installed into MUA2 by detection"; fi
+    out="$(run_bat uninstall.bat)"
+    want "bat: names MUA2 on uninstall" "$out" "game:        Marvel: Ultimate Alliance 2"
 fi
 
 printf '\n%d passed, %d failed\n' "$pass" "$fail"

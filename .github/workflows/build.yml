@@ -57,8 +57,8 @@ jobs:
       - name: Keep the zip
         uses: actions/upload-artifact@v4
         with:
-          name: MUA1_ControllerPatch-zip
-          path: dist/MUA1_ControllerPatch-*.zip
+          name: UltimateAlliance_ControllerPatch-zip
+          path: dist/UltimateAlliance_ControllerPatch-*.zip
           if-no-files-found: error
 
   # Every Windows user double-clicks this file, and a Linux run cannot vouch
@@ -106,7 +106,7 @@ jobs:
       - name: Fetch the zip
         uses: actions/download-artifact@v4
         with:
-          name: MUA1_ControllerPatch-zip
+          name: UltimateAlliance_ControllerPatch-zip
           path: dist
 
       # The release page is where people download, so it says what this is,
@@ -117,7 +117,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          set -- dist/MUA1_ControllerPatch-*.zip
+          set -- dist/UltimateAlliance_ControllerPatch-*.zip
           zip="$1"
           sha="$(sha256sum "$zip" | cut -d' ' -f1)"
           size="$(stat -c %s "$zip")"
@@ -135,10 +135,10 @@ jobs:
           EOF
           if ! gh release create "$GITHUB_REF_NAME" "$zip" \
                  --repo "$GITHUB_REPOSITORY" \
-                 --title "MUA1 Controller Patch $GITHUB_REF_NAME" \
+                 --title "Ultimate Alliance Controller Patch $GITHUB_REF_NAME" \
                  --notes-file notes.md; then
               gh release upload "$GITHUB_REF_NAME" "$zip" --repo "$GITHUB_REPOSITORY" --clobber
               gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-                  --title "MUA1 Controller Patch $GITHUB_REF_NAME" \
+                  --title "Ultimate Alliance Controller Patch $GITHUB_REF_NAME" \
                   --notes-file notes.md
           fi

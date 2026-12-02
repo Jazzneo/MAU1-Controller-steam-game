@@ -1,21 +1,25 @@
 #!/usr/bin/env bash
 #
-# MUA1 Controller Patch - installer for Linux, Steam Deck and Proton.
+# Ultimate Alliance Controller Patch - installer for Linux, Steam Deck and
+# Proton.
 #
 #   bash install.sh                find the game and install the patch
 #   bash install.sh /path/to/game  install into that game folder
 #   bash install.sh --uninstall    remove the patch again
 #   bash install.sh --dry-run      say what would happen, change nothing
 #
-# The installer finds Marvel: Ultimate Alliance (Steam app 433300) by reading
-# the Steam libraries, so the zip can be unpacked wherever you like.  If it
-# finds nothing (GOG copy, Wine prefix, moved folder) pass the folder that
-# holds Marvel.exe.
+# The installer finds Marvel: Ultimate Alliance (Steam 433300) and Marvel:
+# Ultimate Alliance 2 (Steam 433320) by reading the Steam libraries, so the zip
+# can be unpacked wherever you like.  If it finds nothing (a moved folder, a
+# Wine prefix) pass the folder that holds Marvel.exe or Alliance.exe.
 #
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-name="MUA1 Controller Patch"
+name="Ultimate Alliance Controller Patch"
+# The marker inside the DLL.  A 1.2.x build carries the older wording, and an
+# upgrade has to recognise one it finds already installed.
+marker_re='MUA1 Controller Patch|Ultimate Alliance Controller Patch'
 
 say() { printf '%s\n' "$*"; }
 warn() { printf 'warning: %s\n' "$*" >&2; }
@@ -26,7 +30,7 @@ die() {
 
 usage() {
     cat <<'EOF'
-MUA1 Controller Patch - Linux installer
+Ultimate Alliance Controller Patch - Linux installer
 
   bash install.sh                find the game and install the patch
   bash install.sh /path/to/game  install into that game folder
@@ -34,9 +38,10 @@ MUA1 Controller Patch - Linux installer
   bash install.sh --dry-run      say what would happen and change nothing
   bash install.sh --help
 
-The game folder is the one that holds Marvel.exe.  Without a folder the
-installer looks in the current directory, next to this script, and then in
-every Steam library it can find (Steam Deck and Flatpak Steam included).
+The game folder is the one that holds Marvel.exe (Marvel: Ultimate Alliance) or
+Alliance.exe (Marvel: Ultimate Alliance 2).  Without a folder the installer
+looks in the current directory, next to this script, and then in every Steam
+library it can find (Steam Deck and Flatpak Steam included).
 EOF
 }
 
@@ -54,8 +59,33 @@ ini_src="$here/dinput8.ini"
 check_payload() {
     [[ -n "$dll_src" ]] || die "dinput8.dll is missing next to this script - unpack the whole zip"
     [[ -f "$ini_src" ]] || die "dinput8.ini is missing next to this script - unpack the whole zip"
-    grep -aq "$name" "$dll_src" ||
+    grep -aqE "$marker_re" "$dll_src" ||
         die "$dll_src is not the patch DLL (download it again)"
+}
+
+# --- the games this patch knows about ---------------------------------------
+
+game_exes=(Marvel.exe Alliance.exe)
+game_appids=(433300 433320)
+game_titles=("Marvel: Ultimate Alliance" "Marvel: Ultimate Alliance 2")
+
+is_game_folder() { # a folder holding one of the supported executables
+    local dir="$1" exe
+    for exe in "${game_exes[@]}"; do
+        [[ -f "$dir/$exe" ]] && return 0
+    done
+    return 1
+}
+
+game_title_of() { # the game a folder holds, empty when it holds none
+    local dir="$1" i
+    for i in "${!game_exes[@]}"; do
+        if [[ -f "$dir/${game_exes[$i]}" ]]; then
+            printf '%s' "${game_titles[$i]}"
+            return 0
+        fi
+    done
+    return 1
 }
 
 # --- finding the game -------------------------------------------------------
@@ -95,25 +125,25 @@ steam_libraries() {
     return 0
 }
 
-# Game folders: whatever appmanifest_433300.acf names, and otherwise any
-# installed game folder that contains Marvel.exe (install folders get renamed).
+# Game folders: whatever the app manifests name, and otherwise any installed
+# game folder that holds a supported executable (install folders get renamed).
 game_folders() {
-    local library steamapps manifest install_dir app
+    local library steamapps manifest install_dir app appid
     while IFS= read -r library; do
         steamapps="$library/steamapps"
         [[ -d "$steamapps/common" ]] || continue
-        manifest="$steamapps/appmanifest_433300.acf"
-        if [[ -f "$manifest" ]]; then
+        for appid in "${game_appids[@]}"; do
+            manifest="$steamapps/appmanifest_$appid.acf"
+            [[ -f "$manifest" ]] || continue
             install_dir="$(tr -d '\r' <"$manifest" |
                 sed -n 's/^[[:space:]]*"installdir"[[:space:]]*"\(.*\)"[[:space:]]*$/\1/p')"
             install_dir="${install_dir%%$'\n'*}"
-            if [[ -n "$install_dir" && -f "$steamapps/common/$install_dir/Marvel.exe" ]]; then
+            if [[ -n "$install_dir" ]] && is_game_folder "$steamapps/common/$install_dir"; then
                 printf '%s\n' "$steamapps/common/$install_dir"
-                continue
             fi
-        fi
+        done
         for app in "$steamapps"/common/*/; do
-            if [[ -f "${app}Marvel.exe" ]]; then
+            if is_game_folder "${app%/}"; then
                 printf '%s\n' "${app%/}"
             fi
         done
@@ -127,7 +157,7 @@ candidate_folders() {
     local folder real seen=""
     while IFS= read -r folder; do
         real="$(readlink -f -- "$folder" 2>/dev/null || printf '%s' "$folder")"
-        [[ -f "$real/Marvel.exe" ]] || continue
+        is_game_folder "$real" || continue
         case "$seen" in
         *"|$real|"*) continue ;;
         esac
@@ -149,8 +179,8 @@ resolve_folder() {
             return 1
         }
         game_dir="$(cd "$game_arg" && pwd)"
-        [[ -f "$game_dir/Marvel.exe" ]] || {
-            warn "$game_dir does not contain Marvel.exe"
+        is_game_folder "$game_dir" || {
+            warn "$game_dir does not contain Marvel.exe or Alliance.exe"
             return 1
         }
         return 0
@@ -158,7 +188,7 @@ resolve_folder() {
 
     # Unpacked into the game folder, or run from inside it.
     for dir in "$PWD" "$here" "$(dirname "$here")"; do
-        if [[ -f "$dir/Marvel.exe" ]]; then
+        if is_game_folder "$dir"; then
             game_dir="$(cd "$dir" && pwd)"
             return 0
         fi
@@ -166,7 +196,7 @@ resolve_folder() {
 
     mapfile -t found < <(candidate_folders)
     if [[ ${#found[@]} -eq 0 ]]; then
-        warn "no Steam library here contains Marvel: Ultimate Alliance"
+        warn "no Steam library here contains either Ultimate Alliance game"
         mapfile -t roots < <(steam_roots)
         if [[ ${#roots[@]} -gt 0 ]]; then
             say "Looked in the Steam installation at:"
@@ -175,7 +205,7 @@ resolve_folder() {
             say "No Steam installation was found for this user."
         fi
         say ""
-        say "If the game lives somewhere else, name the folder that holds Marvel.exe:"
+        say "If the game lives somewhere else, name the folder that holds it:"
         say "  bash $(basename "$0") \"/path/to/Marvel - Ultimate Alliance\""
         return 1
     fi
@@ -194,7 +224,7 @@ resolve_folder() {
 
     say "The game is installed more than once:"
     for i in "${!found[@]}"; do
-        say "  $((i + 1))) ${found[$i]}"
+        say "  $((i + 1))) ${found[$i]}  ($(game_title_of "${found[$i]}"))"
     done
     printf 'Install into which one? [1] '
     read -r pick || pick=""
@@ -232,7 +262,7 @@ install_patch() {
 
     # Back up a DLL that is not ours.  Never back up our own build: uninstall
     # would then restore an old patch instead of removing the patch.
-    if [[ -f "$dll" ]] && ! grep -aq "$name" "$dll"; then
+    if [[ -f "$dll" ]] && ! grep -aqE "$marker_re" "$dll"; then
         if [[ -f "$bak" ]]; then
             warn "$bak already exists and was left alone, so the DLL in place was not backed up"
         else
@@ -281,7 +311,7 @@ uninstall_patch() {
     [[ $removed -eq 1 ]] || warn "there was nothing to remove in $folder"
 
     if [[ -f "$bak" ]]; then
-        if grep -aq "$name" "$bak"; then
+        if grep -aqE "$marker_re" "$bak"; then
             rm -f -- "$bak"
             say "discarded a stale patch backup"
         else
@@ -295,22 +325,23 @@ uninstall_patch() {
 }
 
 after_install() {
+    local title="${1:-the game}"
     cat <<EOF
 done.
 
-  1. In Steam: right-click Marvel: Ultimate Alliance, then Properties >
+  1. In Steam: right-click $title, then Properties >
      General > Launch Options, and paste:
 
          WINEDLLOVERRIDES="dinput8=n,b" %command%
 
      Without that Wine uses its own dinput8 and this patch never loads.
 
-  2. Start the game.  It writes dinput8.log next to Marvel.exe; the line
-     "pad: product-guid {028E045E-0000-0000-0000-504944564944}" is the fix
+  2. Start the game.  It writes dinput8.log next to the game executable; the
+     line "pad: product-guid {028E045E-0000-0000-0000-504944564944}" is the fix
      doing its work.
 
-  3. Settings are in dinput8.ini next to Marvel.exe: Profile, deadzones and
-     ButtonOrder.  The defaults suit Steam Deck, Xbox and Steam Controller,
+  3. Settings are in dinput8.ini next to the game executable: Profile,
+     deadzones and ButtonOrder.  The defaults suit Steam Deck, Xbox and Steam Controller,
      and any pad Steam Input presents as a 360 pad.
 
 Remove it again with:  bash $(basename "$0") --uninstall
@@ -355,10 +386,13 @@ check_payload
 resolve_folder || exit 1
 
 if [[ $mode == uninstall ]]; then
-    say "MUA1 Controller Patch - uninstall from $game_dir"
+    say "$name - uninstall from $game_dir"
+    say "  $(game_title_of "$game_dir")"
     uninstall_patch "$game_dir"
 else
-    say "MUA1 Controller Patch -> $game_dir"
+    game_title="$(game_title_of "$game_dir" || true)"
+    say "$name -> $game_dir"
+    [[ -z "$game_title" ]] || say "  $game_title"
     install_patch "$game_dir"
-    [[ $dry_run -eq 1 ]] || after_install
+    [[ $dry_run -eq 1 ]] || after_install "$game_title"
 fi

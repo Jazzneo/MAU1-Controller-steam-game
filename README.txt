@@ -1,12 +1,17 @@
-MUA1 Controller Patch 1.2.1
-==========================
+Ultimate Alliance Controller Patch 1.3.0
+========================================
 
-Controller support for Marvel: Ultimate Alliance (2016 PC release, Steam
-app 433300) on Steam Deck, Xbox, Steam Controller, DualShock/DualSense and
-Switch Pro pads.
+Controller support for Marvel: Ultimate Alliance (Steam 433300) and Marvel:
+Ultimate Alliance 2 (Steam 433320) on Steam Deck, Xbox, Steam Controller,
+DualShock/DualSense and Switch Pro pads.
 
 This is a drop-in dinput8.dll plus one config file.  It adds no services, no
 launcher and no background process.
+
+Both games are supported.  Marvel: Ultimate Alliance 2's Alliance.exe imports
+the same DirectInput function and carries the same controller layout tables and
+product GUIDs, so it is the same patch; the installers look for either
+Marvel.exe or Alliance.exe.
 
 
 WHAT IT FIXES
@@ -45,7 +50,7 @@ INSTALL ON WINDOWS
 
      It looks for the game through Steam's registry entry and library
      folders.  If it cannot find it, drag the game folder (the one holding
-     Marvel.exe) into the window and press Enter.
+     Marvel.exe or Alliance.exe) into the window and press Enter.
 
   2. Start the game from Steam as usual.  No launch options are needed.
 
@@ -64,7 +69,7 @@ INSTALL ON LINUX / STEAM DECK
      loses the executable bit.  On a Steam Deck: switch to Desktop Mode,
      open Konsole in this folder, run the same command.
 
-  2. In Steam: right-click Marvel: Ultimate Alliance, then
+  2. In Steam: right-click the game, then
      Properties > General > Launch Options, and paste:
 
          WINEDLLOVERRIDES="dinput8=n,b" %command%
@@ -76,7 +81,7 @@ INSTALL ON LINUX / STEAM DECK
 
   The installer finds the game by reading your Steam libraries, so it does not
   matter where you unpacked this zip.  For a non-Steam copy (GOG, a manual Wine
-  prefix) name the folder that holds Marvel.exe:
+  prefix) name the folder that holds the game's exe:
 
          bash install.sh "/path/to/Marvel - Ultimate Alliance"
 
@@ -84,7 +89,7 @@ INSTALL ON LINUX / STEAM DECK
 CHECKING THAT IT WORKS
 ----------------------
 
-After the first launch, dinput8.log appears next to Marvel.exe.  It should
+After the first launch, dinput8.log appears next to the game's exe.  It should
 contain:
 
     pad: product-guid {028E045E-0000-0000-0000-504944564944}
