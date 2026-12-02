@@ -229,8 +229,9 @@ identity, mapping, and the interface variant the game asked for.
 ```
 
 Removes `dinput8.dll`, `dinput8.ini` and `dinput8.log`, and restores any
-`dinput8.dll.bak` that the installer saved. Then clear the launch option. On Windows, double-click `uninstall.bat` (it is
-`install.bat /u`); or just delete the files by hand.
+`dinput8.dll.bak` that the installer saved. Then clear the launch option. On
+Windows, double-click `uninstall.bat` (it is `install.bat /u`); or just delete
+the files by hand.
 
 ---
 

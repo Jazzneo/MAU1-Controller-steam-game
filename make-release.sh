@@ -56,6 +56,15 @@ for f in "${files[@]}"; do
     [[ -f "$src" ]] || die "missing $f"
 done
 
+# README.md and README.txt are separate documents and nothing else checks that
+# they agree, so a release naming the wrong version, or a launch option that
+# drifted out of one of them, would only be found by a user.
+for f in "$here/README.md" "$here/README.txt"; do
+    grep -qF "$version" "$f" || die "$(basename "$f") does not name version $version"
+    grep -qF 'WINEDLLOVERRIDES="dinput8=n,b"' "$f" ||
+        die "$(basename "$f") does not document the WINEDLLOVERRIDES launch option"
+done
+
 name="MUA1_ControllerPatch-$version"
 zip="$dist/$name.zip"
 tmp="$(mktemp -d)"
