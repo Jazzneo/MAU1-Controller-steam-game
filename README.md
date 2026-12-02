@@ -337,8 +337,10 @@ rather than publishing a zip whose name does not match its contents.
   up and restores a foreign DLL, discards a stale patch backup, and refuses a
   folder with no `Marvel.exe`, a missing DLL and an unknown option. The Windows
   batch is driven through Wine's `cmd` under Proton, including a library
-  reachable only through the VDF and a folder whose name contains parentheses —
-  that proves the batch logic and path handling, not a real Windows install.
+  reachable only through the VDF and a folder whose name contains parentheses.
+  It also runs for real in CI: a `windows-latest` job installs into a folder
+  holding a fake `Marvel.exe`, checks both files land and that the DLL is the
+  built one, then runs `/u` and checks they are gone.
   `make-release.sh` runs the same tests before writing the zip (set `PROTON` to
   include the Windows half), then checks the zip's file list, line endings and
   DLL byte for byte.
@@ -366,7 +368,7 @@ override are exercised on every Proton run, not merely by inspection.
 src/                  the DLL, and the mapping/config core it shares with the tests
 test/                 logic tests, the Proton harness, the installer tests
 dist/                 the built dinput8.dll (the zip is a build product)
-.github/workflows/    CI: build, run both suites, attach the zip to a tag
+.github/workflows/    CI: build on Linux, run install.bat on Windows, release on a tag
 install.bat,.sh       installers, also shipped inside the zip
 make-release.sh       packages the zip and checks what it wrote
 ```
