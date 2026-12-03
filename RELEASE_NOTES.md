@@ -5,3 +5,6 @@ game files.
 
 Unpack the zip and run `install.bat` on Windows, or `bash install.sh` on Linux
 and Steam Deck. Both find either game themselves, and both undo it again.
+
+Licence: GPL-2.0, version 2 only. Source and licence text:
+https://github.com/Jazzneo/MAU1-Controller-steam-game

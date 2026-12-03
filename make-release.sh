@@ -67,16 +67,22 @@ for f in "$here/README.md" "$here/README.txt"; do
         die "$(basename "$f") does not document the WINEDLLOVERRIDES launch option"
 done
 
+# The download ships the licence, so it has to be the GPL itself.  A restriction
+# edited into the text is no longer GPL-2.0 - and a grep for the title would not
+# notice, so this compares the whole file.
+licence_sha=edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6
+got_sha="$(sha256sum "$here/LICENSE" | cut -d' ' -f1)"
+[[ "$got_sha" == "$licence_sha" ]] ||
+    die "LICENSE is not the GPL-2.0 text (sha256 $got_sha) - it should match gnu.org/licenses/old-licenses/gpl-2.0.txt"
+for f in "$here/README.md" "$here/README.txt"; do
+    grep -qF 'GPL-2.0' "$f" || die "$(basename "$f") does not name the licence"
+done
+
 # The two installers carry the same game list in different languages - a table
 # in bash, repeated `if exist` lines in batch.  A game added to one and not the
 # other would silently stop working on that platform.
 game_exes="$(sed -n 's/^game_exes=(\(.*\))$/\1/p' "$here/install.sh")"
 [[ -n "$game_exes" ]] || die "could not read game_exes from install.sh"
-grep -qF 'Version 2, June 1991' "$here/LICENSE" ||
-    die "LICENSE is not the GPL-2.0 text"
-for f in "$here/README.md" "$here/README.txt"; do
-    grep -qF 'GPL-2.0' "$f" || die "$(basename "$f") does not name the licence"
-done
 [[ -f "$here/RELEASE_NOTES.md" ]] || die "RELEASE_NOTES.md is missing"
 app_ids="$(sed -n 's/^game_appids=(\(.*\))$/\1/p' "$here/install.sh")"
 [[ -n "$app_ids" ]] || die "could not read game_appids from install.sh"
