@@ -122,12 +122,14 @@ jobs:
           sha="$(sha256sum "$zip" | cut -d' ' -f1)"
           size="$(stat -c %s "$zip")"
           cat > notes.md <<EOF
-          Controller support for **Marvel: Ultimate Alliance** (2016 PC release, Steam
-          app 433300) on Steam Deck, Xbox, Steam Controller, PlayStation and Nintendo
-          pads. Unofficial patch; it contains no game files.
+          Controller support for **Marvel: Ultimate Alliance** (Steam 433300) and
+          **Marvel: Ultimate Alliance 2** (Steam 433320) on Steam Deck, Xbox, Steam
+          Controller, PlayStation and Nintendo pads. Unofficial patch; it contains
+          no game files.
 
           Unpack the zip and run \`install.bat\` on Windows, or \`bash install.sh\` on
-          Linux and Steam Deck. Both find the game themselves, and both undo it again.
+          Linux and Steam Deck. Both find either game themselves, and both undo it
+          again.
 
           - \`sha256\`: \`$sha\`
           - size: $size bytes
@@ -140,5 +142,5 @@ jobs:
               gh release upload "$GITHUB_REF_NAME" "$zip" --repo "$GITHUB_REPOSITORY" --clobber
               gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
                   --title "Ultimate Alliance Controller Patch $GITHUB_REF_NAME" \
-                  --notes-file notes.md
+                  --draft=false --notes-file notes.md
           fi
