@@ -1,5 +1,6 @@
 @echo off
 rem SPDX-License-Identifier: GPL-2.0
+rem Copyright (c) 2026 Ultimate Alliance Controller Patch contributors
 rem Remove Ultimate Alliance Controller Patch.
 rem
 rem   uninstall.bat                find the game and remove the patch

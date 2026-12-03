@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-2.0 */
+/* Copyright (c) 2026 Ultimate Alliance Controller Patch contributors */
 /*
  * Host-side unit tests for the parts of the patch that can run off-Windows:
  * profile defaults, the INI parser and the whole input translation.

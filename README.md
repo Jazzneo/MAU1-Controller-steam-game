@@ -15,7 +15,7 @@ associated with the game's developers or publishers.
 
 > **Status:** 1.3.0 added Marvel: Ultimate Alliance 2, which runs the same
 > controller code and the same layout tables as the first game — see below.
-> 1.3.2 puts the project under GPL-2.0 and ships that licence in the download.
+> 1.3.2 put the project under GPL-2.0; 1.3.3 names the copyright holder and the
 > 1.2.1 was confirmed in the first
 > game; MUA2 still needs a hands-on check. The mapping, the config, the DLL and
 > both installers are tested (see *What has been verified* at the end).
@@ -316,7 +316,7 @@ Implementation notes:
 
 ## Packaging a release
 
-`./make-release.sh` writes `dist/UltimateAlliance_ControllerPatch-1.3.2.zip`: the DLL, the
+`./make-release.sh` writes `dist/UltimateAlliance_ControllerPatch-1.3.3.zip`: the DLL, the
 default config, both installers, both uninstallers, `README.txt` and
 `LICENSE`, and nothing else. It runs the installer tests first, then checks the archive it
 wrote — the file list, the line endings, and the DLL byte for byte.
@@ -327,7 +327,7 @@ one CI built from the tag rather than the copy in `dist/`, so the two are not
 byte-identical.
 
 ```bash
-git tag v1.3.2 && git push origin v1.3.2
+git tag v1.3.3 && git push origin v1.3.3
 ```
 
 A tag that disagrees with `MUA_PATCH_VERSION` in `src/dinput8.c` fails the build
@@ -391,9 +391,14 @@ override are exercised on every Proton run, not merely by inspection.
 
 ## Licence
 
-**GPL-2.0.** Free and open source, and it stays that way: you can use it, read
-it, change it, share it and ship your own build, and anyone who passes on a
-changed version has to do the same — same licence, source included.
+**GPL-2.0, version 2 only** — not "or later". Copyright (c) 2026 Ultimate
+Alliance Controller Patch contributors. The complete source, including the code
+that builds `dinput8.dll`, is at
+[github.com/Jazzneo/MAU1-Controller-steam-game](https://github.com/Jazzneo/MAU1-Controller-steam-game).
+
+Free and open source, and it stays that way: you can use it, read it, change
+it, share it and ship your own build, and anyone who passes on a changed
+version has to do the same — same licence, source included.
 
 The author sells nothing and makes no money from this patch: no price, no paid
 build, no "pro" version. The GPL lets anyone redistribute it, including for a

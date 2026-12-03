@@ -1,4 +1,4 @@
-Ultimate Alliance Controller Patch 1.3.2
+Ultimate Alliance Controller Patch 1.3.3
 ========================================
 
 Controller support for Marvel: Ultimate Alliance (Steam 433300) and Marvel:
@@ -41,7 +41,7 @@ FILES
   install.sh     Linux / Steam Deck installer
   uninstall.sh   removes it again (Linux)
   README.txt     this file
-  LICENSE        the licence, the no-warranty terms, the no-selling note
+  LICENSE        GPL-2.0, with the warranty and liability terms
 
 
 INSTALL ON WINDOWS
@@ -176,13 +176,17 @@ dinput8.dll that was there before.  On Linux, also clear the launch option.
 LICENCE
 -------
 
-GPL-2.0, free and open source.  Use it, change it, share it and ship your own
-build; anyone passing on a changed version has to use the same licence and
-include the source.  The author sells nothing and makes no money from this
-patch - no price, no paid build, no "pro" version - though the GPL does let
-anyone redistribute it, even for a fee.
+GPL-2.0, version 2 only - not "or later" - free and open source.  Use it,
+change it, share it and ship your own build; anyone passing on a changed
+version has to use the same licence and include the source.  The author sells
+nothing and makes no money from this patch - no price, no paid build, no "pro"
+version - though the GPL does let anyone redistribute it, even for a fee.
 
 Use it at your own risk.  There is no warranty of any kind, and no liability
 for a game that stops working, lost saves, a broken Steam or Proton setup or
 anything else that follows from installing it - sections 11 and 12 of the
 licence.  Back up your saves first.  The full text is in LICENSE.
+
+Copyright (c) 2026 Ultimate Alliance Controller Patch contributors.  The
+complete source, including the code that builds dinput8.dll, is at
+https://github.com/Jazzneo/MAU1-Controller-steam-game

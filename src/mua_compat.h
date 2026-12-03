@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0 */
+/* Copyright (c) 2026 Ultimate Alliance Controller Patch contributors */
 /* Case-insensitive comparison that works with both the MinGW/Windows CRT and
  * a POSIX build host (used by the unit tests). */
 #ifndef MUA_COMPAT_H

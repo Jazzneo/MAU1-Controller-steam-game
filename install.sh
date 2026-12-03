@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0
+# Copyright (c) 2026 Ultimate Alliance Controller Patch contributors
 #
 # Ultimate Alliance Controller Patch - installer for Linux, Steam Deck and
 # Proton.

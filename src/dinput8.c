@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0 */
+/* Copyright (c) 2026 Ultimate Alliance Controller Patch contributors */
 /*
  * Ultimate Alliance Controller Patch - dinput8.dll proxy.
  *
@@ -33,7 +34,7 @@
 #include "mua_config.h"
 #include "mua_mapping.h"
 
-#define MUA_PATCH_VERSION "1.3.2"
+#define MUA_PATCH_VERSION "1.3.3"
 
 /* ------------------------------------------------------------------ */
 /* XInput, loaded dynamically so the DLL has no import-time dependency  */
