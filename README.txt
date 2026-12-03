@@ -1,4 +1,4 @@
-Ultimate Alliance Controller Patch 1.3.3
+Ultimate Alliance Controller Patch 1.3.4
 ========================================
 
 Controller support for Marvel: Ultimate Alliance (Steam 433300) and Marvel:

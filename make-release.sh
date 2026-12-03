@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: GPL-2.0-only
 # Copyright (c) 2026 Ultimate Alliance Controller Patch contributors
 #
 # Build the release zip: dist/UltimateAlliance_ControllerPatch-<version>.zip
@@ -72,6 +72,11 @@ done
 # other would silently stop working on that platform.
 game_exes="$(sed -n 's/^game_exes=(\(.*\))$/\1/p' "$here/install.sh")"
 [[ -n "$game_exes" ]] || die "could not read game_exes from install.sh"
+grep -qF 'Version 2, June 1991' "$here/LICENSE" ||
+    die "LICENSE is not the GPL-2.0 text"
+for f in "$here/README.md" "$here/README.txt"; do
+    grep -qF 'GPL-2.0' "$f" || die "$(basename "$f") does not name the licence"
+done
 [[ -f "$here/RELEASE_NOTES.md" ]] || die "RELEASE_NOTES.md is missing"
 app_ids="$(sed -n 's/^game_appids=(\(.*\))$/\1/p' "$here/install.sh")"
 [[ -n "$app_ids" ]] || die "could not read game_appids from install.sh"

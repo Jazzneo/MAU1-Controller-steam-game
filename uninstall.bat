@@ -1,5 +1,5 @@
 @echo off
-rem SPDX-License-Identifier: GPL-2.0
+rem SPDX-License-Identifier: GPL-2.0-only
 rem Copyright (c) 2026 Ultimate Alliance Controller Patch contributors
 rem Remove Ultimate Alliance Controller Patch.
 rem

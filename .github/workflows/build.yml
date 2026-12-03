@@ -124,6 +124,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Fetch the zip
         uses: actions/download-artifact@v4
@@ -144,11 +146,16 @@ jobs:
           zip="$1"
           sha="$(sha256sum "$zip" | cut -d' ' -f1)"
           size="$(stat -c %s "$zip")"
+          prev="$(git describe --tags --abbrev=0 --match 'v*' "$GITHUB_REF_NAME^" 2>/dev/null || true)"
           {
               cat RELEASE_NOTES.md
               printf '\n- `sha256`: `%s`\n' "$sha"
               printf -- '- size: %s bytes\n' "$size"
               printf -- '- the DLL and installers were built and tested by this workflow from the tagged source\n'
+              if [[ -n "$prev" ]]; then
+                  printf '\n### What changed since %s\n\n' "$prev"
+                  git log --no-merges --pretty='- %s' "$prev..$GITHUB_REF_NAME"
+              fi
           } > notes.md
           if ! gh release create "$GITHUB_REF_NAME" "$zip" \
                  --repo "$GITHUB_REPOSITORY" \

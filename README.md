@@ -15,10 +15,11 @@ associated with the game's developers or publishers.
 
 > **Status:** 1.3.0 added Marvel: Ultimate Alliance 2, which runs the same
 > controller code and the same layout tables as the first game — see below.
-> 1.3.2 put the project under GPL-2.0; 1.3.3 names the copyright holder and the
-> 1.2.1 was confirmed in the first
-> game; MUA2 still needs a hands-on check. The mapping, the config, the DLL and
-> both installers are tested (see *What has been verified* at the end).
+> 1.3.2 put the project under GPL-2.0, 1.3.3 named the copyright holder and
+> the source, and 1.3.4 states it as GPL-2.0 only and writes what changed on
+> each release. 1.2.1 was confirmed in the first game; MUA2 still needs a
+> hands-on check. The mapping, the config, the DLL and both installers are
+> tested (see *What has been verified* at the end).
 
 ---
 
@@ -316,7 +317,7 @@ Implementation notes:
 
 ## Packaging a release
 
-`./make-release.sh` writes `dist/UltimateAlliance_ControllerPatch-1.3.3.zip`: the DLL, the
+`./make-release.sh` writes `dist/UltimateAlliance_ControllerPatch-1.3.4.zip`: the DLL, the
 default config, both installers, both uninstallers, `README.txt` and
 `LICENSE`, and nothing else. It runs the installer tests first, then checks the archive it
 wrote — the file list, the line endings, and the DLL byte for byte.
@@ -327,7 +328,7 @@ one CI built from the tag rather than the copy in `dist/`, so the two are not
 byte-identical.
 
 ```bash
-git tag v1.3.3 && git push origin v1.3.3
+git tag v1.3.4 && git push origin v1.3.4
 ```
 
 A tag that disagrees with `MUA_PATCH_VERSION` in `src/dinput8.c` fails the build

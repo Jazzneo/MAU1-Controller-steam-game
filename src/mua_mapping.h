@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-2.0 */
+/* SPDX-License-Identifier: GPL-2.0-only */
 /* Copyright (c) 2026 Ultimate Alliance Controller Patch contributors */
 /*
  * Ultimate Alliance Controller Patch - mapping core (platform independent).
