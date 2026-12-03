@@ -70,6 +70,11 @@ done
 # other would silently stop working on that platform.
 game_exes="$(sed -n 's/^game_exes=(\(.*\))$/\1/p' "$here/install.sh")"
 [[ -n "$game_exes" ]] || die "could not read game_exes from install.sh"
+[[ -f "$here/RELEASE_NOTES.md" ]] || die "RELEASE_NOTES.md is missing"
+for id in $(sed -n 's/^game_appids=(\(.*\))$/\1/p' "$here/install.sh"); do
+    grep -qF "$id" "$here/RELEASE_NOTES.md" ||
+        die "RELEASE_NOTES.md does not mention app id $id"
+done
 for exe in $game_exes; do
     grep -Eq '^[[:space:]]*if exist "[^"]*\\'"$exe"'"' "$here/install.bat" ||
         die "install.bat has no 'if exist' check for $exe"

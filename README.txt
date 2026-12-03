@@ -141,9 +141,9 @@ A and X are swapped, or the layout is scrambled
     you edited ButtonOrder, put the shipped default back first.
 
 Nothing changed at all
-    No dinput8.log next to Marvel.exe means the DLL is not loaded.  On Linux
-    check the WINEDLLOVERRIDES launch option; on Windows check that
-    dinput8.dll really sits beside Marvel.exe.
+    No dinput8.log next to the game's exe (Marvel.exe or Alliance.exe) means
+    the DLL is not loaded.  On Linux check the WINEDLLOVERRIDES launch option;
+    on Windows check that dinput8.dll really sits beside it.
 
 The D-pad does nothing
     Replace these two lines together:

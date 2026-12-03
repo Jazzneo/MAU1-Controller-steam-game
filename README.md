@@ -92,7 +92,7 @@ Both installers find the game the same way (Steam's registry entry on Windows,
 `libraryfolders.vdf` on Linux), put back a foreign `dinput8.dll` instead of
 losing it, and never overwrite an existing `dinput8.ini`. Both take a folder as
 an argument for a copy Steam does not know about, and both refuse a folder that
-has no `Marvel.exe` in it.
+has neither game's exe in it.
 
 ### Steam Deck / Linux (Proton)
 
@@ -123,7 +123,7 @@ has no `Marvel.exe` in it.
    This is required under Proton/Wine: without it, Wine prefers its own built-in
    `dinput8` and never loads the one in the game folder.
 
-4. Launch the game. `dinput8.log` appears next to `Marvel.exe`.
+4. Launch the game. `dinput8.log` appears next to the game's exe.
 
 **Steam Deck note:** leave Steam Input's controller template on the normal
 **Gamepad** layout. Steam Input turns the Deck's controls into an Xbox 360 pad
@@ -132,9 +132,9 @@ keyboard-and-mouse; that is a different workaround and not what this does.
 
 ### Windows
 
-1. Copy `dist/dinput8.dll` and `dinput8.ini` next to `Marvel.exe` (inside the
-   zip both sit at the top level), or run `install.bat` from this folder — it
-   falls back to `dist\` for the DLL.
+1. Copy `dist/dinput8.dll` and `dinput8.ini` next to the game's exe
+   (`Marvel.exe` or `Alliance.exe`; in the zip both sit at the top level), or
+   run `install.bat` from this folder — it falls back to `dist\` for the DLL.
 2. Launch normally — no launch options or registry changes are needed.
 
 ---
@@ -204,8 +204,8 @@ both executables match against the table inside themselves. Reinstall the curren
 `dist/dinput8.dll`, and check that the log says `vid=045E pid=028E`. If you have
 been experimenting with `ButtonOrder`, put it back to the shipped default first.
 
-**Nothing changed at all.** Check that `dinput8.log` was created next to
-`Marvel.exe`. If it was not, the DLL is not being loaded — on Proton that almost
+**Nothing changed at all.** Check that `dinput8.log` was created next to the
+game's exe. If it was not, the DLL is not being loaded — on Proton that almost
 always means the launch option from step 3 is missing or mistyped.
 
 **Buttons are still shuffled.** Set `Profile` to match the controller in your
@@ -320,7 +320,10 @@ default config, both installers, both uninstallers and `README.txt`, and
 nothing else. It runs the installer tests first, then checks the archive it
 wrote — the file list, the line endings, and the DLL byte for byte.
 
-The GitHub workflow does the same on a tag and attaches the zip to the release:
+The GitHub workflow does the same on a tag and attaches the zip to the release.
+The release page text comes from `RELEASE_NOTES.md`, and the attached zip is the
+one CI built from the tag rather than the copy in `dist/`, so the two are not
+byte-identical.
 
 ```bash
 git tag v1.3.0 && git push origin v1.3.0
