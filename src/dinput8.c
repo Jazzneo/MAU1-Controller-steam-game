@@ -32,7 +32,7 @@
 #include "mua_config.h"
 #include "mua_mapping.h"
 
-#define MUA_PATCH_VERSION "1.3.0"
+#define MUA_PATCH_VERSION "1.3.1"
 
 /* ------------------------------------------------------------------ */
 /* XInput, loaded dynamically so the DLL has no import-time dependency  */

@@ -19,3 +19,57 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+=======================================================================
+FREE AND OPEN SOURCE - NOBODY SHOULD BE CHARGING YOU FOR THIS
+=======================================================================
+
+This patch is free and open source.  Its source is public, anyone may read it,
+build it, change it and share it under the MIT terms above, and the author has
+never sold it, never charged for a copy and takes no money from it in any form:
+no price, no donation tier, no paid build, no "pro" edition.
+
+If you paid somebody for this patch, you paid for something that is given away
+here for nothing.  That seller is not the author and does not act for the
+author.  Ask them for your money back.
+
+Please do not put this work behind a paywall or sell it as part of a paid
+product.  That is a request, not a condition of the licence: the MIT grant
+above still lets anyone use, change and redistribute this code, including
+commercially.
+
+=======================================================================
+USE AT YOUR OWN RISK
+=======================================================================
+
+This is an unofficial, fan-made patch that changes how a retail game loads its
+DirectInput layer.  It is offered in the hope that it is useful, with no
+promise that it works at all and with no support obligation.
+
+To the fullest extent the law allows, and on top of the disclaimer above, the
+authors and contributors accept no liability for any loss or damage of any kind
+arising out of or in connection with this software or its use, including
+without limitation:
+
+  * a game that no longer starts, crashes, hangs or behaves differently;
+  * a renamed, replaced, corrupted or missing game installation;
+  * lost or altered save games, profiles, settings, controller bindings,
+    achievements or play time;
+  * damage to or misconfiguration of Steam, Proton, Wine, a compatibility
+    prefix, or the launch options set for a game;
+  * a controller, adapter or other hardware that stops working or is damaged
+    by a driver-level change;
+  * lost data, lost work, lost profits, downtime, or any indirect, incidental
+    or consequential loss;
+  * anything that happens because you did or did not make a backup.
+
+This applies whether the claim is in contract, in tort (including negligence),
+under a statute or otherwise, and whether or not the authors were warned that
+such damage was possible.  Some places do not allow certain warranties or
+liabilities to be excluded, so parts of this may not apply to you; where it
+does apply, it applies to the maximum extent permitted.
+
+You are responsible for your own installation.  Back up the game folder and
+your save games before you install.  Uninstalling restores the two files this
+patch replaces, but that is not a substitute for a backup, and the author cannot
+promise that a future game or Steam update will not break the patch.

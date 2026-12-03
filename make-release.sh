@@ -48,7 +48,7 @@ if [[ -z "${PROTON:-}" ]]; then
 fi
 bash "$here/test/test_installer.sh"
 
-files=(dinput8.dll dinput8.ini install.bat uninstall.bat install.sh uninstall.sh README.txt)
+files=(dinput8.dll dinput8.ini install.bat uninstall.bat install.sh uninstall.sh README.txt LICENSE)
 
 for f in "${files[@]}"; do
     src="$here/$f"

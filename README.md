@@ -13,11 +13,11 @@ config and an installer for Windows and for Linux.
 This is an unofficial, fan-made patch. It contains no game files and is not
 associated with the game's developers or publishers.
 
-> **Status:** 1.3.0 adds Marvel: Ultimate Alliance 2, which runs the same
+> **Status:** 1.3.0 added Marvel: Ultimate Alliance 2, which runs the same
 > controller code and the same layout tables as the first game — see below.
-> 1.2.1 was confirmed in the first game; MUA2 still needs a hands-on check. The
-> mapping, the config, the DLL and both installers are tested (see *What has
-> been verified* at the end).
+> 1.3.1 ships the licence inside the download. 1.2.1 was confirmed in the first
+> game; MUA2 still needs a hands-on check. The mapping, the config, the DLL and
+> both installers are tested (see *What has been verified* at the end).
 
 ---
 
@@ -315,9 +315,9 @@ Implementation notes:
 
 ## Packaging a release
 
-`./make-release.sh` writes `dist/UltimateAlliance_ControllerPatch-1.3.0.zip`: the DLL, the
-default config, both installers, both uninstallers and `README.txt`, and
-nothing else. It runs the installer tests first, then checks the archive it
+`./make-release.sh` writes `dist/UltimateAlliance_ControllerPatch-1.3.1.zip`: the DLL, the
+default config, both installers, both uninstallers, `README.txt` and
+`LICENSE`, and nothing else. It runs the installer tests first, then checks the archive it
 wrote — the file list, the line endings, and the DLL byte for byte.
 
 The GitHub workflow does the same on a tag and attaches the zip to the release.
@@ -326,7 +326,7 @@ one CI built from the tag rather than the copy in `dist/`, so the two are not
 byte-identical.
 
 ```bash
-git tag v1.3.0 && git push origin v1.3.0
+git tag v1.3.1 && git push origin v1.3.1
 ```
 
 A tag that disagrees with `MUA_PATCH_VERSION` in `src/dinput8.c` fails the build
@@ -385,6 +385,22 @@ hands-on check.
 
 `GetObjectInfo` (object names and offsets) and the per-axis `DIPROP_RANGE`
 override are exercised on every Proton run, not merely by inspection.
+
+---
+
+## Licence
+
+MIT — free and open source. Read it, build it, change it, share your build.
+
+The author sells nothing and makes no money from this patch: no price, no paid
+build, no "pro" version. If someone charged you for it, you paid for something
+that is given away here for nothing, and that seller does not act for the
+author — ask for your money back.
+
+Use it at your own risk. There is no warranty of any kind, and no liability for
+a game that stops working, lost saves, a broken Steam or Proton setup, or
+anything else that follows from installing it. Back up your saves first. The
+full text, including what "at your own risk" covers, is in [LICENSE](LICENSE).
 
 ---
 
