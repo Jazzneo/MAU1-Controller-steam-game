@@ -363,9 +363,10 @@ rather than publishing a zip whose name does not match its contents.
   unknown option. The Windows
   batch is driven through Wine's `cmd` under Proton, including a library
   reachable only through the VDF and a folder whose name contains parentheses.
-  It also runs for real in CI: a `windows-latest` job installs into a folder
-  holding a fake `Marvel.exe`, checks both files land and that the DLL is the
-  built one, then runs `/u` and checks they are gone.
+  It also runs for real in CI: a `windows-latest` job runs `install.bat` into
+  a folder holding a fake `Marvel.exe`, then again into one holding a fake
+  `Alliance.exe`, checks the files land and that the DLL is the built one,
+  then runs `/u` and checks they are gone.
   `make-release.sh` runs the same tests before writing the zip (set `PROTON` to
   include the Windows half), then checks the zip's file list, line endings and
   DLL byte for byte.

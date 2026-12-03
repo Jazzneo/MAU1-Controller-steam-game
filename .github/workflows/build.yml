@@ -148,7 +148,7 @@ jobs:
               cat RELEASE_NOTES.md
               printf '\n- `sha256`: `%s`\n' "$sha"
               printf -- '- size: %s bytes\n' "$size"
-              printf -- '- the DLL inside was built, and both test suites ran, before this release\n'
+              printf -- '- the DLL and installers were built and tested by this workflow from the tagged source\n'
           } > notes.md
           if ! gh release create "$GITHUB_REF_NAME" "$zip" \
                  --repo "$GITHUB_REPOSITORY" \

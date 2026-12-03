@@ -71,7 +71,9 @@ done
 game_exes="$(sed -n 's/^game_exes=(\(.*\))$/\1/p' "$here/install.sh")"
 [[ -n "$game_exes" ]] || die "could not read game_exes from install.sh"
 [[ -f "$here/RELEASE_NOTES.md" ]] || die "RELEASE_NOTES.md is missing"
-for id in $(sed -n 's/^game_appids=(\(.*\))$/\1/p' "$here/install.sh"); do
+app_ids="$(sed -n 's/^game_appids=(\(.*\))$/\1/p' "$here/install.sh")"
+[[ -n "$app_ids" ]] || die "could not read game_appids from install.sh"
+for id in $app_ids; do
     grep -qF "$id" "$here/RELEASE_NOTES.md" ||
         die "RELEASE_NOTES.md does not mention app id $id"
 done
