@@ -1,4 +1,4 @@
-Ultimate Alliance Controller Patch 1.3.1
+Ultimate Alliance Controller Patch 1.3.2
 ========================================
 
 Controller support for Marvel: Ultimate Alliance (Steam 433300) and Marvel:
@@ -176,12 +176,13 @@ dinput8.dll that was there before.  On Linux, also clear the launch option.
 LICENCE
 -------
 
-MIT, free and open source.  The author sells nothing and makes no money from
-this patch - no price, no paid build, no "pro" version.  If someone charged
-you for it, you paid for something that is given away for nothing; that seller
-does not act for the author, so ask for your money back.
+GPL-2.0, free and open source.  Use it, change it, share it and ship your own
+build; anyone passing on a changed version has to use the same licence and
+include the source.  The author sells nothing and makes no money from this
+patch - no price, no paid build, no "pro" version - though the GPL does let
+anyone redistribute it, even for a fee.
 
 Use it at your own risk.  There is no warranty of any kind, and no liability
 for a game that stops working, lost saves, a broken Steam or Proton setup or
-anything else that follows from installing it.  Back up your saves first.
-The full text is in the project's LICENSE file.
+anything else that follows from installing it - sections 11 and 12 of the
+licence.  Back up your saves first.  The full text is in LICENSE.

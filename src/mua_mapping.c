@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0 */
 /*
  * Ultimate Alliance Controller Patch - mapping core.  No Windows dependencies.
  */

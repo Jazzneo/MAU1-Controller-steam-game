@@ -1,4 +1,5 @@
 @echo off
+rem SPDX-License-Identifier: GPL-2.0
 rem =====================================================================
 rem  Ultimate Alliance Controller Patch - Windows installer
 rem
